@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Урок 5: Устройство и Лидерство — Подключение</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --gold: #c5a059;
+            --gold-light: #e2c286;
+            --green: #10b981;
+            --red: #f43f5e;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: #334155;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom) 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        #app-window {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .hidden { display: none !important; }
+
+        /* ИКОНКА */
+        .header-icon {
+            width: 60px; height: 60px; margin: 0 auto 24px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--gold);
+        }
+
+        h1 { font-size: 24px; font-weight: 700; color: #fff; margin: 0 0 12px 0; text-align: center; }
+        .subtitle { font-size: 16px; color: var(--text-dim); text-align: center; margin-bottom: 32px; }
+
+        /* НАВИГАЦИЯ И ПРОГРЕСС */
+        .progress-container { margin-bottom: 24px; }
+        .progress-info { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .progress-bar { width: 100%; height: 6px; background: var(--bg); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.4s ease; }
+
+        /* КНОПКИ */
+        .btn {
+            width: 100%; padding: 18px; border-radius: 14px; border: none;
+            font-weight: 700; font-size: 16px; cursor: pointer;
+            font-family: inherit; transition: all 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--gold); color: #1e293b; }
+        .btn-next { background: #fff; color: #1e293b; margin-top: 10px; }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: #fff; margin-top: 20px; }
+
+        /* ВАРИАНТЫ ОТВЕТОВ */
+        .option {
+            width: 100%; padding: 16px; background: rgba(15, 23, 42, 0.3);
+            border: 1.5px solid var(--border); border-radius: 14px; margin-bottom: 12px;
+            color: #fff; text-align: left; font-size: 15px; cursor: pointer;
+            display: flex; align-items: center; transition: 0.2s;
+        }
+        .option-num {
+            width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 50%;
+            margin-right: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: bold; color: var(--gold);
+        }
+
+        /* СОСТОЯНИЯ ОТВЕТОВ */
+        .correct { border-color: var(--green) !important; background: rgba(16, 185, 129, 0.1) !important; }
+        .incorrect { border-color: var(--red) !important; background: rgba(244, 63, 94, 0.1) !important; }
+        .highlight { border-color: var(--green) !important; border-style: dashed !important; }
+
+        /* ПОЯСНЕНИЯ */
+        .feedback {
+            padding: 20px; border-radius: 16px; border: 1px solid var(--border);
+            margin: 20px 0; background: rgba(255,255,255,0.02);
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ФИНАЛЬНЫЙ ЭКРАН */
+        .result-card {
+            background: #0f172a; border: 1.5px solid var(--gold);
+            border-radius: 20px; padding: 24px; text-align: left; margin: 20px 0;
+        }
+        .result-header { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 1.5px; margin-bottom: 10px; text-transform: uppercase; }
+        .result-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 15px; }
+        .score-box { font-size: 40px; font-weight: 800; color: var(--gold); margin: 10px 0; }
+        
+        .quote { font-style: italic; color: var(--text-dim); font-size: 14px; border-left: 2px solid var(--gold); padding-left: 15px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="app-window">
+        <!-- ЭКРАН 1: ВВЕДЕНИЕ -->
+        <div id="scr-intro">
+            <div class="header-icon">
+                <svg width="60" height="60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+            </div>
+            <h1>Урок 5: Устройство</h1>
+            <p class="subtitle">Порядок, субординация и ответственность в Божьем Доме. Проверьте свое понимание библейского лидерства.</p>
+            <button class="btn btn-primary" onclick="startQuiz()">Начать тест</button>
+        </div>
+
+        <!-- ЭКРАН 2: ТЕСТ -->
+        <div id="scr-quiz" class="hidden">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="q-label">Вопрос 1 / 10</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="q-progress"></div></div>
+            </div>
+
+            <h2 id="q-text" style="font-size: 19px; font-weight: 700; margin-bottom: 24px;"></h2>
+
+            <div id="options-container"></div>
+
+            <div id="feedback-area" class="hidden">
+                <div class="feedback">
+                    <div id="fb-title" style="font-weight: 800; font-size: 17px; margin-bottom: 6px;"></div>
+                    <div id="fb-text" style="font-size: 14px; color: var(--text-dim);"></div>
+                </div>
+                <button class="btn btn-next" onclick="nextQuestion()">Продолжить</button>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 3: ИТОГИ -->
+        <div id="scr-final" class="hidden">
+            <h1>Результаты теста</h1>
+            <div class="result-card">
+                <div class="result-header">Статус определен</div>
+                <div id="final-status" class="result-title">Лидер Дома</div>
+                <div id="final-score" class="score-box">0</div>
+                <div style="font-size: 14px; color: var(--text-dim); font-weight: 600;">верных ответов из 10</div>
+                
+                <div class="quote">
+                    «Бог не есть Бог неустройства, но мира. Так бывает во всех церквах у святых.» (1 Кор. 14:33)
+                </div>
+            </div>
+
+            <p style="text-align: center; font-size: 14px; color: var(--text-dim); margin-top: 24px;">
+                Сделайте скриншот этого экрана и отправьте его в ветку 🏆 <b>«Наши результаты»</b>.
+            </p>
+
+            <button class="btn btn-outline" onclick="location.reload()">Пройти заново</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "Что является фундаментом для наличия структуры и порядка в церкви?",
+                a: [
+                    { t: "Эффективный сбор пожертвований", r: "Это технический аспект, а не духовный фундамент устройства.", c: false },
+                    { t: "Природа Самого Бога (Бог порядка)", r: "Бог не есть Бог неустройства. Порядок в церкви отражает Его характер.", c: true },
+                    { t: "Требования государственного закона", r: "Церковь соблюдает законы, но её устройство продиктовано Писанием.", c: false },
+                    { t: "Желание пастора всех контролировать", r: "Порядок нужен для созидания и защиты Тела, а не для подавления личностей.", c: false }
+                ]
+            },
+            {
+                q: "В чем заключается главная цель церковной иерархии?",
+                a: [
+                    { t: "Слаженное взаимодействие членов Тела", r: "Структура позволяет импульсу от Главы доходить до каждой клетки организма.", c: true },
+                    { t: "Разделение людей на высших и низших", r: "В Божьем Доме все равны в ценности, различия только в функциях.", c: false },
+                    { t: "Создание карьерной лестницы", r: "Лидерство — это бремя ответственности, а не способ самореализации.", c: false },
+                    { t: "Упрощение процесса наказания", r: "Дисциплина — лишь часть порядка, но не его главная цель.", c: false }
+                ]
+            },
+            {
+                q: "Что означает понятие «библейская субординация»?",
+                a: [
+                    { t: "Слепое подчинение любым прихотям", r: "Подчинение всегда ограничено Словом Божьим и совестью.", c: false },
+                    { t: "Признание авторитета, поставленного Богом", r: "Это добровольное признание лидерства для защиты и порядка группы.", c: true },
+                    { t: "Унизительное положение младших", r: "Субординация — это вопрос функциональности и почтения.", c: false },
+                    { t: "Формальный договор с администрацией", r: "В церкви субординация носит прежде всего духовный характер завета.", c: false }
+                ]
+            },
+            {
+                q: "Какое условие обязательно для законного лидерства?",
+                a: [
+                    { t: "Наличие диплома теолога", r: "Знания важны, но они не дают духовного права управлять без подотчетности.", c: false },
+                    { t: "Умение громко и красиво говорить", r: "Ораторское мастерство — это навык, а не признак лидера по духу.", c: false },
+                    { t: "Нахождение под властью и подотчетность", r: "Нельзя вести других, если не умеешь слушаться сам. Власть течет через покорность.", c: true },
+                    { t: "Большой финансовый вклад", r: "Жертвенность похвальна, но лидерство не покупается деньгами.", c: false }
+                ]
+            },
+            {
+                q: "Что происходит с группой, если лидер разрывает связь с руководством?",
+                a: [
+                    { t: "Становится более свободной", r: "Без связи с общим видением любая группа начинает блуждать и угасать.", c: false },
+                    { t: "Она «отваливается» от Тела, теряя питание", r: "Разрыв связи лидера с верхом лишает подопечных доступа к импульсу Главы.", c: true },
+                    { t: "Ничего не меняется", r: "Личная связь с Богом важна, но Бог действует через упорядоченное Тело.", c: false },
+                    { t: "Автоматически выбирается новый лидер", r: "Разрыв наносит тяжелый урон функциональности и единству всей группы.", c: false }
+                ]
+            },
+            {
+                q: "Ответственность лидера перед Богом согласно Евр. 13:17:",
+                a: [
+                    { t: "Сдача финансовых отчетов", r: "Администрирование важно, но приоритет — духовное состояние душ.", c: false },
+                    { t: "Организация множества мероприятий", r: "Количество событий не гарантирует качества духовного роста паствы.", c: false },
+                    { t: "Дать отчет за души вверенных ему людей", r: "Лидерство — это прежде всего ответственность за спасение и развитие личностей.", c: true },
+                    { t: "Поддержание порядка в здании", r: "Здание — лишь инструмент, настоящим объектом заботы лидера являются люди.", c: false }
+                ]
+            },
+            {
+                q: "Почему лидеру важно разделять «Видение» пастора?",
+                a: [
+                    { t: "Чтобы не спорить на собраниях", r: "Отсутствие споров — лишь внешняя форма, единство должно быть в сути.", c: false },
+                    { t: "Чтобы движение не превратилось в хаос", r: "Видение — это курс. Если лидеры тянут в разные стороны, корабль не приплывет.", c: true },
+                    { t: "Это требование для получения зарплаты", r: "Видение разделяют по внутреннему призванию, а не ради выгоды.", c: false },
+                    { t: "Чтобы пастору было комфортнее", r: "Видение нужно для успеха Божьего дела, а не для комфорта одного человека.", c: false }
+                ]
+            },
+            {
+                q: "Что является «клеем», соединяющим уровни иерархии?",
+                a: [
+                    { t: "Страх наказания или исключения", r: "Страх не может создать долгосрочного и здорового единства.", c: false },
+                    { t: "Почтение и любовь (Фил. 2:3)", r: "Без смирения и любви структура становится сухой и безжизненной.", c: true },
+                    { t: "Общие бизнес-интересы", r: "Земные интересы временны, церковь строится на вечных ценностях.", c: false },
+                    { t: "Жесткие регламенты и инструкции", r: "Правила важны, но они не заменят живую духовную связь между людьми.", c: false }
+                ]
+            },
+            {
+                q: "Роль лидеров «среднего звена» (помощников):",
+                a: [
+                    { t: "Препятствие между пастором и людьми", r: "Напротив, они делают заботу доступной для каждого человека.", c: false },
+                    { t: "Выполнение скучной работы", r: "Служение лидера группы — это высокая честь и соучастие в призвании.", c: false },
+                    { t: "Передача жизни и видения к органам Тела", r: "Это ключевые звенья, обеспечивающие питание всей системы.", c: true },
+                    { t: "Нужны только для красоты схемы", r: "В церкви каждый лидер должен нести реальную нагрузку и ответственность.", c: false }
+                ]
+            },
+            {
+                q: "В чем «опасность независимости» для служителя?",
+                a: [
+                    { t: "Лишение защиты и благословения структуры", r: "Действуя 'сам по себе', человек выходит из-под покрова и становится уязвим.", c: true },
+                    { t: "Перестанут приглашать на праздники", r: "Это социальное последствие, но духовная опасность гораздо глубже.", c: false },
+                    { t: "Независимость помогает слышать Бога", r: "Библейски мы призваны к взаимозависимости; одиночки часто заблуждаются.", c: false },
+                    { t: "Опасности нет, если ты искренен", r: "Искренность не заменяет послушания Божьему порядку устройства.", c: false }
+                ]
+            }
+        ];
+
+        let state = { current: 0, score: 0, locked: false };
+
+        function startQuiz() {
+            document.getElementById('scr-intro').classList.add('hidden');
+            document.getElementById('scr-quiz').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            state.locked = false;
+            const data = quizData[state.current];
+            document.getElementById('q-label').innerText = `Вопрос ${state.current + 1} из 10`;
+            document.getElementById('q-progress').style.width = ((state.current + 1) * 10) + '%';
+            document.getElementById('q-text').innerText = data.q;
+            document.getElementById('feedback-area').classList.add('hidden');
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerHTML = `<div class="option-num">${String.fromCharCode(65+i)}</div><span>${opt.t}</span>`;
+                btn.onclick = () => selectOption(btn, opt);
+                container.appendChild(btn);
+            });
+            window.scrollTo(0,0);
+        }
+
+        function selectOption(el, opt) {
+            if (state.locked) return;
+            state.locked = true;
+
+            const fbArea = document.getElementById('feedback-area');
+            const fbTitle = document.getElementById('fb-title');
+            const fbText = document.getElementById('fb-text');
+
+            if (opt.c) {
+                state.score++;
+                el.classList.add('correct');
+                fbTitle.innerText = "Верно";
+                fbTitle.style.color = "var(--green)";
+            } else {
+                el.classList.add('incorrect');
+                fbTitle.innerText = "Обратите внимание";
+                fbTitle.style.color = "var(--red)";
+                
+                const options = document.querySelectorAll('.option');
+                quizData[state.current].a.forEach((o, i) => {
+                    if (o.c) options[i].classList.add('highlight');
+                });
+            }
+
+            fbText.innerText = opt.r;
+            fbArea.classList.remove('hidden');
+            
+            setTimeout(() => {
+                fbArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        function nextQuestion() {
+            state.current++;
+            if (state.current < quizData.length) {
+                loadQuestion();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('scr-quiz').classList.add('hidden');
+            document.getElementById('scr-final').classList.remove('hidden');
+            document.getElementById('final-score').innerText = state.score;
+            
+            const status = document.getElementById('final-status');
+            if (state.score === 10) status.innerText = "Зрелый лидер";
+            else if (state.score >= 7) status.innerText = "Посвященный лидер";
+            else status.innerText = "Будущий лидер";
+        }
+    </script>
+</body>
+</html>
